@@ -113,22 +113,22 @@ router.get('/:id', async (req, res, next) => {
 router.post('/', authMiddleware, async (req, res, next) => {
   try {
     validateJob(req.body);
-    const { 
-      title, description, job_type, experience_level, location_type, 
-      location_city, salary_min, salary_max, is_salary_visible, 
-      status, company_id, category_id 
+    const {
+      title, description, job_type, experience_level, location_type,
+      location_city, salary_min, salary_max, is_salary_visible,
+      status, company_id, category_id
     } = req.body;
     const id = `job-${nanoid(16)}`;
 
     await pool.query(
       `INSERT INTO jobs (
-        id, title, description, job_type, experience_level, location_type, 
-        location_city, salary_min, salary_max, is_salary_visible, status, 
+        id, title, description, job_type, experience_level, location_type,
+        location_city, salary_min, salary_max, is_salary_visible, status,
         company_id, category_id
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
       [
         id, title, description || null, job_type || null, experience_level || null,
-        location_type || null, location_city || null, salary_min || null, 
+        location_type || null, location_city || null, salary_min || null,
         salary_max || null, is_salary_visible || false, status || 'open',
         company_id, category_id
       ]
@@ -146,16 +146,19 @@ router.post('/', authMiddleware, async (req, res, next) => {
 // PUT /jobs/:id - Update job (protected)
 router.put('/:id', authMiddleware, async (req, res, next) => {
   try {
+    // Validate PUT payload first
+    validateJobUpdate(req.body);
+
     const { id } = req.params;
     const existing = await pool.query('SELECT id FROM jobs WHERE id = $1', [id]);
     if (existing.rows.length === 0) {
       throw new NotFoundError('Job not found');
     }
 
-    const { 
-      title, description, job_type, experience_level, location_type, 
-      location_city, salary_min, salary_max, is_salary_visible, 
-      status, company_id, category_id 
+    const {
+      title, description, job_type, experience_level, location_type,
+      location_city, salary_min, salary_max, is_salary_visible,
+      status, company_id, category_id
     } = req.body;
     const fields = [];
     const values = [];

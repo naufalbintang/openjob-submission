@@ -62,6 +62,9 @@ router.post('/', authMiddleware, async (req, res, next) => {
 // PUT /companies/:id - Update company (protected)
 router.put('/:id', authMiddleware, async (req, res, next) => {
   try {
+    // Validate PUT payload first
+    validateCompanyUpdate(req.body);
+
     const { id } = req.params;
     const existing = await pool.query('SELECT id FROM companies WHERE id = $1', [id]);
     if (existing.rows.length === 0) {
@@ -77,10 +80,6 @@ router.put('/:id', authMiddleware, async (req, res, next) => {
     if (location !== undefined) { fields.push(`location = $${idx++}`); values.push(location); }
     if (description !== undefined) { fields.push(`description = $${idx++}`); values.push(description); }
     fields.push(`updated_at = NOW()`);
-
-    if (fields.length === 1) {
-      return res.status(200).json({ status: 'success', message: 'Company updated' });
-    }
 
     values.push(id);
     await pool.query(

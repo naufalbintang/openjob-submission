@@ -58,6 +58,9 @@ router.post('/', authMiddleware, async (req, res, next) => {
 // PUT /categories/:id - Update category (protected)
 router.put('/:id', authMiddleware, async (req, res, next) => {
   try {
+    // Validate PUT payload first
+    validateCategory(req.body);
+
     const { id } = req.params;
     const existing = await pool.query('SELECT id FROM categories WHERE id = $1', [id]);
     if (existing.rows.length === 0) {
@@ -65,7 +68,10 @@ router.put('/:id', authMiddleware, async (req, res, next) => {
     }
 
     const { name } = req.body;
-    await pool.query('UPDATE categories SET name = $1, updated_at = NOW() WHERE id = $2', [name, id]);
+    await pool.query(
+      'UPDATE categories SET name = $1, updated_at = NOW() WHERE id = $2',
+      [name, id]
+    );
 
     return res.status(200).json({
       status: 'success',
